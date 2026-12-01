@@ -25,7 +25,7 @@ button{width:100%;padding:14px;border:0;border-radius:10px;background:var(--acc)
 <label>ტიპი<select id="type"><option value="preliminary">წინარე ნასყიდობა</option><option value="full">სრული ნასყიდობა</option></select></label>
 <label>ენა<select id="lang"><option value="ka">ქართული</option><option value="ru">რუსული</option><option value="en">ინგლისური</option></select></label>
 <label>თარიღი<input type="date" id="date"></label>
-<label class="pre">ხელშეკრულების №<input id="contract_no"></label></div></div>
+<label>ხელშეკრულების №<input id="contract_no"></label></div></div>
 
 <div class="card"><h2>მყიდველი</h2><div class="g">
 <label class="full">სახელი, გვარი<input id="buyer_name"></label>
@@ -63,7 +63,7 @@ button{width:100%;padding:14px;border:0;border-radius:10px;background:var(--acc)
 <label>ტელეფონი<input id="seller_phone" value="+995 593 14-01-01"></label>
 <label class="full">ანგარიშის № (IBAN)<input id="seller_iban" value="GE05TB7452036080100005"></label></div></details></div>
 
-<p class="sub" style="text-align:center;margin:0 0 10px">ვერსია: 18.11.2026-v8 (ყოველთვიური თანხა)</p><button id="go">გენერირება და ჩამოტვირთვა</button><div id="msg"></div>
+<p class="sub" style="text-align:center;margin:0 0 10px">ვერსია: 18.11.2026-v9 (ხელშეკრულების №)</p><button id="go">გენერირება და ჩამოტვირთვა</button><div id="msg"></div>
 </main>
 <script>
 const $=id=>document.getElementById(id),V=id=>$(id).value.trim();
@@ -106,7 +106,7 @@ function refresh(){$('cadastral').value=V('apt')?'20.42.04.812.01.01.'+V('apt'):
 const msg=(t,c)=>{$('msg').className=c;$('msg').textContent=t};
 $('go').onclick=async()=>{
  const pre=V('type')==='preliminary',l=V('lang');
- const need=['buyer_name','apt','area','cadastral','price_sqm','price_total'].concat(pre?['init','months','contract_no','pay1','payday']:[]);
+ const need=['buyer_name','apt','area','cadastral','price_sqm','price_total'].concat(['contract_no']).concat(pre?['init','months','pay1','payday']:[]);
  if(need.some(i=>!V(i)))return msg('გთხოვ, შეავსო ყველა საჭირო ველი (მყიდველის სახელი და პირადი ნომერი, ბინა, ფართი, კადასტრი, ფასი'+(pre?', გრაფიკის ველები':'')+').','err');
  let rows=null;if(pre){const sc=sched();rows=sc&&sc.rows;if(!rows)return msg((sc&&sc.err)||'გადახდის გრაფიკი ვერ დაითვალა: შეამოწმე პირველადი შენატანი (უნდა იყოს ჯამზე ნაკლები) და ვადა.','err')}
  const tot=+V('price_total'),sq=+V('price_sqm'),o={};
@@ -120,9 +120,9 @@ $('go').onclick=async()=>{
 const touched={};
 function chk(){const t=V('ctype'),ge=t==='ge',pn=V('buyer_pn'),pre=V('type')==='preliminary',badPn=ge&&pn.length>0&&pn.length!==11;let ok=true;
  if(!t)ok=false;else if(ge){if(pn.length!==11)ok=false}else if(!(pn||V('buyer_passport')))ok=false;
- if(pre&&!V('contract_no'))ok=false;if(pre){const q=sched();if(!q||!q.rows)ok=false}
+ if(!V('contract_no'))ok=false;if(pre){const q=sched();if(!q||!q.rows)ok=false}
  $('buyer_pn').classList.toggle('bad',badPn);$('pnmsg').textContent=badPn?'პირადი ნომერი უნდა იყოს ზუსტად 11 ციფრი (ჩაწერილია '+pn.length+')':'';
- $('ctype').classList.toggle('bad',!t);$('contract_no').classList.toggle('bad',pre&&!V('contract_no'));$('go').disabled=!ok}
+ $('ctype').classList.toggle('bad',!t);$('contract_no').classList.toggle('bad',!V('contract_no'));$('go').disabled=!ok}
 $('buyer_pn').addEventListener('input',()=>{if(V('ctype')!=='foreign')$('buyer_pn').value=V('buyer_pn').replace(/\D/g,'').slice(0,11);chk()});
 $('buyer_passport').addEventListener('input',chk);
 $('contract_no').addEventListener('input',()=>{touched.no=1;chk()});$('contract_no').addEventListener('blur',()=>{touched.no=1;chk()});
