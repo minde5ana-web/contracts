@@ -63,7 +63,8 @@ button{width:100%;padding:14px;border:0;border-radius:10px;background:var(--acc)
 <label>ტელეფონი<input id="seller_phone" value="+995 593 14-01-01"></label>
 <label class="full">ანგარიშის № (IBAN)<input id="seller_iban" value="GE05TB7452036080100005"></label></div></details></div>
 
-<p class="sub" style="text-align:center;margin:0 0 10px">ვერსია: 18.11.2026-v10 (ახალი დანართი 2)</p><button id="go">გენერირება და ჩამოტვირთვა</button><div id="msg"></div>
+<p class="sub" style="text-align:center;margin:0 0 10px">ვერსია: 18.11.2026-v11 (მონაცემების დამახსოვრება)</p><p style="text-align:center;margin:0 0 10px"><a href="#" id="clr" style="font-size:13px;color:var(--mut)">ფორმის გასუფთავება (ახალი ხელშეკრულებისთვის)</a></p>
+<button id="go">გენერირება და ჩამოტვირთვა</button><div id="msg"></div>
 </main>
 <script>
 const $=id=>document.getElementById(id),V=id=>$(id).value.trim();
@@ -130,5 +131,11 @@ $('ctype').addEventListener('blur',()=>{touched.ctype=1;chk()});$('type').addEve
 $('ctype').addEventListener('input',()=>{touched.ctype=1;$('buyer_pn').maxLength=V('ctype')==='foreign'?30:11;if(V('ctype')!=='foreign')$('buyer_pn').value=V('buyer_pn').replace(/\D/g,'').slice(0,11);chk()});
 $('sch').addEventListener('change',e=>{const i=e.target.dataset.i;if(!i)return;const v=e.target.value;if(v==='')delete ov[i];else ov[i]=Math.round(+v*100);refresh()});$('rst').onclick=e=>{e.preventDefault();for(const k in ov)delete ov[k];refresh()};
 let p1t=0;$('pay1').value=$('date').value;$('pay1').addEventListener('input',()=>{p1t=1});$('date').addEventListener('input',()=>{if(!p1t){$('pay1').value=V('date');refresh()}});
+const LS='contractgen_v1';
+function save(){try{const f={};document.querySelectorAll('input[id],select[id]').forEach(e=>{if(e.id!=='cadastral'&&e.id!=='price_total')f[e.id]=e.value});localStorage.setItem(LS,JSON.stringify({f,ov:Object.assign({},ov)}))}catch(e){}}
+try{const sv=JSON.parse(localStorage.getItem(LS)||'null');if(sv&&sv.f){for(const k in sv.f){const e=$(k);if(e)e.value=sv.f[k]}p1t=1;$('buyer_pn').maxLength=V('ctype')==='foreign'?30:11;
+ document.querySelectorAll('.pre').forEach(e=>e.classList.toggle('hide',V('type')!=='preliminary'));refresh();Object.assign(ov,sv.ov||{})}}catch(e){}
+document.addEventListener('input',save);document.addEventListener('change',save);
+$('clr').onclick=e=>{e.preventDefault();if(confirm('ფორმის ყველა მონაცემი წაიშლება. გავასუფთავო?')){try{localStorage.removeItem(LS)}catch(x){}location.reload()}};
 refresh();chk();
 </script></body></html>
