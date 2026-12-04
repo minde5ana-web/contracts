@@ -63,7 +63,7 @@ button{width:100%;padding:14px;border:0;border-radius:10px;background:var(--acc)
 <label>ტელეფონი<input id="seller_phone" value="+995 593 14-01-01"></label>
 <label class="full">ანგარიშის № (IBAN)<input id="seller_iban" value="GE05TB7452036080100005"></label></div></details></div>
 
-<p class="sub" style="text-align:center;margin:0 0 10px">ვერსია: 18.11.2026-v9 (ხელშეკრულების №)</p><button id="go">გენერირება და ჩამოტვირთვა</button><div id="msg"></div>
+<p class="sub" style="text-align:center;margin:0 0 10px">ვერსია: 18.11.2026-v10 (ახალი დანართი 2)</p><button id="go">გენერირება და ჩამოტვირთვა</button><div id="msg"></div>
 </main>
 <script>
 const $=id=>document.getElementById(id),V=id=>$(id).value.trim();
@@ -111,7 +111,7 @@ $('go').onclick=async()=>{
  let rows=null;if(pre){const sc=sched();rows=sc&&sc.rows;if(!rows)return msg((sc&&sc.err)||'გადახდის გრაფიკი ვერ დაითვალა: შეამოწმე პირველადი შენატანი (უნდა იყოს ჯამზე ნაკლები) და ვადა.','err')}
  const tot=+V('price_total'),sq=+V('price_sqm'),o={};
  ['contract_no','buyer_name','buyer_pn','buyer_passport','buyer_address','buyer_phone','buyer_email','floor','apt','cadastral','seller_director','seller_pn','seller_address','seller_email','seller_phone','seller_iban'].forEach(i=>o[i]=V(i));
- Object.assign(o,{buyer_citizenship:V('ctype')==='ge'?'საქართველო':'უცხოელი',area:fmt(+V('area')),price_sqm:fmt(sq),price_total:fmt(tot),price_sqm_words:words(sq,l),price_total_words:words(tot,l),date:dmy(pd(V('date'))),schedule:rows||[]});
+ Object.assign(o,{buyer_citizenship:V('ctype')==='ge'?'საქართველო':'უცხოელი',area:fmt(+V('area')),price_sqm:fmt(sq),price_total:fmt(tot),price_sqm_words:words(sq,l),price_total_words:words(tot,l),date:dmy(pd(V('date'))),init_amount:rows?rows[0].amount:'',init_pct:(pre&&V('initmode')==='pct')?' ('+V('init')+'%)':'',months:V('months'),payday:V('payday'),pay1:rows?rows[0].date:'',rest_amount:rows?fmt(rows.slice(1).reduce((s,x)=>s+x.raw,0)/100):'',schedule:rows||[]});
  try{const r=await fetch(l+'_'+V('type')+'.docx');if(!r.ok)throw 404;
   const d=new docxtemplater(new PizZip(await r.arrayBuffer()),{paragraphLoop:true,linebreaks:true,nullGetter:()=>''});d.render(o);
   const b=d.getZip().generate({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),a=document.createElement('a');
