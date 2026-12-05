@@ -63,7 +63,7 @@ button{width:100%;padding:14px;border:0;border-radius:10px;background:var(--acc)
 <label>ტელეფონი<input id="seller_phone" value="+995 593 14-01-01"></label>
 <label class="full">ანგარიშის № (IBAN)<input id="seller_iban" value="GE05TB7452036080100005"></label></div></details></div>
 
-<p class="sub" style="text-align:center;margin:0 0 10px">ვერსია: 18.11.2026-v11 (მონაცემების დამახსოვრება)</p><p style="text-align:center;margin:0 0 10px"><a href="#" id="clr" style="font-size:13px;color:var(--mut)">ფორმის გასუფთავება (ახალი ხელშეკრულებისთვის)</a></p>
+<p class="sub" style="text-align:center;margin:0 0 10px">ვერსია: 05.12.2026-v12 (ბაზიდან შევსება)</p><p style="text-align:center;margin:0 0 10px"><a href="#" id="clr" style="font-size:13px;color:var(--mut)">ფორმის გასუფთავება (ახალი ხელშეკრულებისთვის)</a></p>
 <button id="go">გენერირება და ჩამოტვირთვა</button><div id="msg"></div>
 </main>
 <script>
@@ -137,5 +137,13 @@ try{const sv=JSON.parse(localStorage.getItem(LS)||'null');if(sv&&sv.f){for(const
  document.querySelectorAll('.pre').forEach(e=>e.classList.toggle('hide',V('type')!=='preliminary'));refresh();Object.assign(ov,sv.ov||{})}}catch(e){}
 document.addEventListener('input',save);document.addEventListener('change',save);
 $('clr').onclick=e=>{e.preventDefault();if(confirm('ფორმის ყველა მონაცემი წაიშლება. გავასუფთავო?')){try{localStorage.removeItem(LS)}catch(x){}location.reload()}};
+// ბაზიდან (დებიტორების ბაზა) გადმოცემული მონაცემებით შევსება
+try{const h=location.hash;if(h.startsWith('#fill=')){const p=JSON.parse(decodeURIComponent(h.slice(6))),OK=['buyer_name','buyer_phone','buyer_email','floor','apt','area','price_sqm','init','initmode','months','monthly','pay1','payday'];
+ ['contract_no','buyer_name','buyer_pn','buyer_passport','buyer_address','buyer_phone','buyer_email','floor','apt','area','price_sqm','init','months','monthly','pay1','payday'].forEach(i=>$(i).value='');
+ $('ctype').value='';$('initmode').value='usd';$('date').value=new Date().toISOString().slice(0,10);for(const k in ov)delete ov[k];ovKey='';
+ OK.forEach(k=>{if(p[k]!==undefined&&p[k]!==null&&p[k]!=='')$(k).value=p[k]});
+ if(!p.pay1)$('pay1').value=V('date');p1t=1;$('buyer_pn').maxLength=11;if(p.months)$('type').value='preliminary';
+ document.querySelectorAll('.pre').forEach(e=>e.classList.toggle('hide',V('type')!=='preliminary'));
+ history.replaceState(null,'',location.pathname+location.search);save()}}catch(e){}
 refresh();chk();
 </script></body></html>
